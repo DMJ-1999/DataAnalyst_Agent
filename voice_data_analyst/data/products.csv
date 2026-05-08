@@ -1,0 +1,6 @@
+product_id,product_name,category,unit_price,stock_quantity,supplier
+P001,Widget A,电子产品,50.00,500,供应商A
+P002,Widget B,电子产品,50.00,300,供应商B
+P003,Widget C,家居用品,40.00,800,供应商C
+P004,Widget D,办公设备,120.00,150,供应商A
+P005,Widget E,电子产品,80.00,400,供应商D
