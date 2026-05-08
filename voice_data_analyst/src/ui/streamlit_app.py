@@ -236,19 +236,28 @@ def main():
                     {"role": "user", "content": query}
                 )
 
-                # 检查是否有图表路径
-                if isinstance(result, dict) and "chart_path" in result:
-                    chart_path = result["chart_path"]
+                # 检查是否有图表路径（支持单个和多个）
+                chart_paths = []
+                if isinstance(result, dict):
+                    if "chart_paths" in result:
+                        chart_paths = result["chart_paths"]
+                    elif "chart_path" in result:
+                        chart_paths = [result["chart_path"]]
+
+                if chart_paths:
                     st.session_state.chat_history.append(
-                        {"role": "assistant", "content": response, "chart_path": chart_path}
+                        {"role": "assistant", "content": response, "chart_paths": chart_paths}
                     )
 
                     # Display response
                     st.markdown("**回复：**")
                     st.markdown(response)
 
-                    # Display chart
-                    display_chart(chart_path)
+                    # Display all charts
+                    for i, chart_path in enumerate(chart_paths):
+                        if len(chart_paths) > 1:
+                            st.markdown(f"**图表 {i+1}：**")
+                        display_chart(chart_path)
                 else:
                     st.session_state.chat_history.append(
                         {"role": "assistant", "content": response}
@@ -302,19 +311,28 @@ def main():
                                 {"role": "user", "content": transcribed}
                             )
 
-                            # Check for chart path
-                            if isinstance(result, dict) and "chart_path" in result:
-                                chart_path = result["chart_path"]
+                            # Check for chart paths (support single and multiple)
+                            chart_paths = []
+                            if isinstance(result, dict):
+                                if "chart_paths" in result:
+                                    chart_paths = result["chart_paths"]
+                                elif "chart_path" in result:
+                                    chart_paths = [result["chart_path"]]
+
+                            if chart_paths:
                                 st.session_state.chat_history.append(
-                                    {"role": "assistant", "content": response, "chart_path": chart_path}
+                                    {"role": "assistant", "content": response, "chart_paths": chart_paths}
                                 )
 
                                 # Display response
                                 st.markdown("**回复：**")
                                 st.markdown(response)
 
-                                # Display chart
-                                display_chart(chart_path)
+                                # Display all charts
+                                for i, chart_path in enumerate(chart_paths):
+                                    if len(chart_paths) > 1:
+                                        st.markdown(f"**图表 {i+1}：**")
+                                    display_chart(chart_path)
                             else:
                                 st.session_state.chat_history.append(
                                     {"role": "assistant", "content": response}
@@ -351,10 +369,10 @@ def main():
                     f'<div class="chat-message {css_class}"><strong>{role_name}:</strong><br>{content}</div>',
                     unsafe_allow_html=True,
                 )
-                # 如果有图表，显示图表缩略图
-                if "chart_path" in msg:
-                    chart_path = msg["chart_path"]
-                    if Path(chart_path).exists():
+                # 如果有图表，显示图表缩略图（支持多个）
+                chart_paths = msg.get("chart_paths") or ([msg.get("chart_path")] if "chart_path" in msg else [])
+                for chart_path in chart_paths:
+                    if chart_path and Path(chart_path).exists():
                         image = Image.open(chart_path)
                         st.image(image, use_container_width=True)
         else:
